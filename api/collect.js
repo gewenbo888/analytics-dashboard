@@ -4,6 +4,10 @@ export const config = { runtime: 'edge' };
 
 // psyverse.fun subdomains → canonical project keys (matches existing vercel.app-derived keys)
 const PSYVERSE_MAP = {
+  'mindi.psyverse.fun': 'mindi',
+  'mindi-eta.vercel.app': 'mindi',
+  'goldi.psyverse.fun': 'goldi',
+  'goldi-eosin.vercel.app': 'goldi',
   'ai-for-money.psyverse.fun': 'ai-for-money',
   'ai-for-money.vercel.app': 'ai-for-money',
   'fenghun.psyverse.fun': 'fenghun',
