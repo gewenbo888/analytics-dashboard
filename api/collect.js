@@ -525,6 +525,8 @@ const PSYVERSE_MAP = {
   'clauseradar-x402.vercel.app':                   'clauseradar-x402',
   'yieldpulse.psyverse.fun':                       'yieldpulse-x402',
   'yieldpulse-x402.vercel.app':                    'yieldpulse-x402',
+  'saasstack.psyverse.fun':                        'saasstack-radar',
+  'saasstack-radar.vercel.app':                    'saasstack-radar',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
