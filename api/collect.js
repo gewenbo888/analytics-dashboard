@@ -521,6 +521,8 @@ const PSYVERSE_MAP = {
   'namescope-x402.vercel.app':                     'namescope-x402',
   'depguard.psyverse.fun':                         'depguard-x402',
   'depguard-x402.vercel.app':                      'depguard-x402',
+  'clauseradar.psyverse.fun':                      'clauseradar-x402',
+  'clauseradar-x402.vercel.app':                   'clauseradar-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
