@@ -511,6 +511,8 @@ const PSYVERSE_MAP = {
   'agentread-x402.vercel.app':                     'agentread-x402',
   'shipguard.psyverse.fun':                        'shipguard-x402',
   'shipguard-x402.vercel.app':                     'shipguard-x402',
+  'geopulse.psyverse.fun':                         'geopulse-x402',
+  'geopulse-x402.vercel.app':                      'geopulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
