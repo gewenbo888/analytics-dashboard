@@ -529,6 +529,8 @@ const PSYVERSE_MAP = {
   'saasstack-radar.vercel.app':                    'saasstack-radar',
   'mailpulse.psyverse.fun':                        'mailpulse-x402',
   'mailpulse-x402.vercel.app':                     'mailpulse-x402',
+  'launchatlas.psyverse.fun':                      'launchatlas-x402',
+  'launchatlas-x402.vercel.app':                   'launchatlas-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
