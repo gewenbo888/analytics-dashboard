@@ -535,6 +535,8 @@ const PSYVERSE_MAP = {
   'invoicemint-x402.vercel.app':                   'invoicemint-x402',
   'pricecraft.psyverse.fun':                       'pricecraft-x402',
   'pricecraft-x402.vercel.app':                    'pricecraft-x402',
+  'filingpulse.psyverse.fun':                      'filingpulse-x402',
+  'filingpulse-x402.vercel.app':                   'filingpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
