@@ -543,6 +543,8 @@ const PSYVERSE_MAP = {
   'taxnexus-x402.vercel.app':                      'taxnexus-x402',
   'leadpulse.psyverse.fun':                        'leadpulse-x402',
   'leadpulse-x402.vercel.app':                     'leadpulse-x402',
+  'rivalwatch.psyverse.fun':                       'rivalwatch-x402',
+  'rivalwatch-x402.vercel.app':                    'rivalwatch-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
