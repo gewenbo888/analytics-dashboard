@@ -517,6 +517,8 @@ const PSYVERSE_MAP = {
   'policypulse-x402.vercel.app':                   'policypulse-x402',
   'skillguard.psyverse.fun':                       'skillguard-x402',
   'skillguard-x402.vercel.app':                    'skillguard-x402',
+  'namescope.psyverse.fun':                        'namescope-x402',
+  'namescope-x402.vercel.app':                     'namescope-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
