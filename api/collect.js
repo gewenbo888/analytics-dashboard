@@ -523,6 +523,8 @@ const PSYVERSE_MAP = {
   'depguard-x402.vercel.app':                      'depguard-x402',
   'clauseradar.psyverse.fun':                      'clauseradar-x402',
   'clauseradar-x402.vercel.app':                   'clauseradar-x402',
+  'yieldpulse.psyverse.fun':                       'yieldpulse-x402',
+  'yieldpulse-x402.vercel.app':                    'yieldpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
