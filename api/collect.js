@@ -495,6 +495,20 @@ const PSYVERSE_MAP = {
   'psy-wallet.vercel.app':                         'psy-wallet',
   'genesis.psyverse.fun':                          'psyverse-genesis',
   'psyverse-genesis.vercel.app':                   'psyverse-genesis',
+  'sovereign-ai.psyverse.fun':                     'sovereign-ai',
+  'sovereign-ai-hub.vercel.app':                   'sovereign-ai',
+  'mcp-shield.psyverse.fun':                       'mcp-shield-x402',
+  'mcp-shield-x402.vercel.app':                    'mcp-shield-x402',
+  'tokenmargin.psyverse.fun':                      'tokenmargin-radar',
+  'tokenmargin-radar.vercel.app':                  'tokenmargin-radar',
+  'payrail.psyverse.fun':                          'payrail-radar',
+  'payrail-radar.vercel.app':                      'payrail-radar',
+  'x402-kit.psyverse.fun':                         'x402-launch-kit',
+  'x402-launch-kit-omega.vercel.app':              'x402-launch-kit',
+  'chainpulse.psyverse.fun':                       'chainpulse-x402',
+  'chainpulse-x402.vercel.app':                    'chainpulse-x402',
+  'agentread.psyverse.fun':                        'agentread-x402',
+  'agentread-x402.vercel.app':                     'agentread-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
