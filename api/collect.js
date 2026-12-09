@@ -545,6 +545,8 @@ const PSYVERSE_MAP = {
   'leadpulse-x402.vercel.app':                     'leadpulse-x402',
   'rivalwatch.psyverse.fun':                       'rivalwatch-x402',
   'rivalwatch-x402.vercel.app':                    'rivalwatch-x402',
+  'tokenrisk.psyverse.fun':                        'tokenrisk-x402',
+  'tokenrisk-x402.vercel.app':                     'tokenrisk-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
