@@ -541,6 +541,8 @@ const PSYVERSE_MAP = {
   'chargeback-shield-x402.vercel.app':             'chargeback-shield-x402',
   'taxnexus.psyverse.fun':                         'taxnexus-x402',
   'taxnexus-x402.vercel.app':                      'taxnexus-x402',
+  'leadpulse.psyverse.fun':                        'leadpulse-x402',
+  'leadpulse-x402.vercel.app':                     'leadpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
