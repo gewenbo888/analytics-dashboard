@@ -101,6 +101,8 @@
     + '#\\3c8 -bar .\\3c8 -nav{display:inline-flex!important;align-items:center!important;gap:14px!important;flex-shrink:0!important;'
     + 'text-transform:uppercase!important;font-size:9.5px!important;letter-spacing:.18em!important}'
     + '#\\3c8 -bar .\\3c8 -atlas{color:#c9a24b!important}'
+    + '#\\3c8 -bar .\\3c8 -cta{color:#e6c071!important;background:rgba(201,162,75,0.14)!important;border:1px solid rgba(201,162,75,0.45)!important;border-radius:999px!important;padding:3px 9px!important;letter-spacing:.12em!important}'
+    + '#\\3c8 -bar .\\3c8 -cta:hover{background:rgba(201,162,75,0.26)!important;color:#fff!important}'
     + '#\\3c8 -bar .\\3c8 -close{opacity:.5!important;font-size:14px!important;width:18px!important;height:18px!important;'
     + 'display:inline-flex!important;align-items:center!important;justify-content:center!important;'
     + 'border-radius:50%!important;letter-spacing:0!important;padding:0!important}'
@@ -108,7 +110,9 @@
     + '@media (max-width:640px){'
     + '#\\3c8 -bar{height:30px!important;padding:0 10px!important;gap:8px!important}'
     + '#\\3c8 -bar .\\3c8 -brand span:last-child,#\\3c8 -bar .\\3c8 -here,#\\3c8 -bar .\\3c8 -lbl{display:none!important}'
-    + '#\\3c8 -bar .\\3c8 -nav{gap:10px!important}'
+    + '#\\3c8 -bar .\\3c8 -cta .\\3c8 -lbl{display:inline!important}'
+    + '#\\3c8 -bar .\\3c8 -cta{padding:2px 7px!important;font-size:9px!important}'
+    + '#\\3c8 -bar .\\3c8 -nav{gap:8px!important}'
     + '}';
 
   function inject() {
@@ -135,8 +139,8 @@
       + '<div class="\u03c8-nav" role="navigation">'
         + '<button id="\u03c8-rand" title="Random sibling site">\u21bb <span class="\u03c8-lbl">Random</span></button>'
         + '<button id="\u03c8-next" title="Next sibling site">\u2192 <span class="\u03c8-lbl">Next</span></button>'
-        + '<a class="\u03c8-atlas" href="https://sovereign-ai.psyverse.fun/" title="Sovereign AI Kits ($59 Bundle)">\u26a1 <span class="\u03c8-lbl">AI Kits</span></a>'
-        + '<a class="\u03c8-atlas" href="https://psyverse.fun/pay" title="Digital Vending & Pro Access">\u25c8 <span class="\u03c8-lbl">Pay</span></a>'
+        + '<a class="\u03c8-atlas \u03c8-cta" href="https://sovereign-ai.psyverse.fun/sample" title="Free 6-File AI/x402 Starter Kit & 30 MCP Tools">\u26a1 <span class="\u03c8-lbl">Free AI Kit</span></a>'
+        + '<a class="\u03c8-atlas" href="https://psyverse.fun/pay" title="Book, Pro Kits & Digital Vending">\u25c8 <span class="\u03c8-lbl">Pro &amp; Book</span></a>'
         + '<a class="\u03c8-atlas" href="https://psyverse.fun/atlas" title="Browse all Psyverse sites">\u2234 <span class="\u03c8-lbl">Atlas</span></a>'
         + '<button class="\u03c8-close" id="\u03c8-close" title="Hide on this site" aria-label="Hide">\u00d7</button>'
       + '</div>';
