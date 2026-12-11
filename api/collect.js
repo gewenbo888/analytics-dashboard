@@ -567,6 +567,8 @@ const PSYVERSE_MAP = {
   'triagepulse-x402.vercel.app':                   'triagepulse-x402',
   'router.psyverse.fun':                           'routerpulse-x402',
   'routerpulse-x402.vercel.app':                   'routerpulse-x402',
+  'promptgate.psyverse.fun':                       'promptgate-x402',
+  'promptgate-x402.vercel.app':                    'promptgate-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
