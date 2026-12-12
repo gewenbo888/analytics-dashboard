@@ -599,6 +599,8 @@ const PSYVERSE_MAP = {
   'coinchart-x402.vercel.app':                     'coinchart-x402',
   'swappulse.psyverse.fun':                        'swappulse-x402',
   'swappulse-x402.vercel.app':                     'swappulse-x402',
+  'quantpulse.psyverse.fun':                       'quantpulse-x402',
+  'quantpulse-x402.vercel.app':                    'quantpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
