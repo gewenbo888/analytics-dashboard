@@ -579,6 +579,10 @@ const PSYVERSE_MAP = {
   'receiptproof-x402.vercel.app':                  'receiptproof-x402',
   'consent.psyverse.fun':                          'consentpulse-x402',
   'consentpulse-x402.vercel.app':                  'consentpulse-x402',
+  'arxiv.psyverse.fun':                            'arxivpulse-x402',
+  'arxivpulse-x402.vercel.app':                    'arxivpulse-x402',
+  'diet.psyverse.fun':                             'contextdiet-x402',
+  'contextdiet-x402.vercel.app':                   'contextdiet-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
