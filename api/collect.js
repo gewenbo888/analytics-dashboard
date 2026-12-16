@@ -615,6 +615,8 @@ const PSYVERSE_MAP = {
   'a2apulse-x402.vercel.app':                      'a2apulse-x402',
   'appstore.psyverse.fun':                         'appstorepulse-x402',
   'appstorepulse-x402.vercel.app':                 'appstorepulse-x402',
+  'tonpulse.psyverse.fun':                         'tonpulse-x402',
+  'tonpulse-x402.vercel.app':                      'tonpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
