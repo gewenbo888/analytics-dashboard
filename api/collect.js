@@ -629,6 +629,8 @@ const PSYVERSE_MAP = {
   'weatherpulse-x402-kappa.vercel.app':            'weatherpulse-x402',
   'calendar.psyverse.fun':                         'calendarpulse-x402',
   'calendarpulse-x402.vercel.app':                 'calendarpulse-x402',
+  'fx.psyverse.fun':                               'fxpulse-x402',
+  'fxpulse-x402.vercel.app':                       'fxpulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
