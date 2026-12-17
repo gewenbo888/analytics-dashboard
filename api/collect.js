@@ -1,4 +1,14 @@
-import { kv } from '@vercel/kv';
+import { createClient } from '@vercel/kv';
+import { recordView, summaryKey, weekEnding } from '../lib/overview.js';
+
+// Retrying a write after a lost response could count a page twice.
+const writer = createClient({
+  url: process.env.KV_REST_API_URL,
+  token: process.env.KV_REST_API_TOKEN,
+  retry: false,
+  enableAutoPipelining: false,
+});
+let quotaRetryAt = 0;
 
 export const config = { runtime: 'edge' };
 
@@ -693,7 +703,6 @@ export default async function handler(req) {
     }
 
     const now = new Date();
-    const dateKey = now.toISOString().slice(0, 10); // YYYY-MM-DD
     const hourKey = now.toISOString().slice(0, 13);  // YYYY-MM-DDTHH
     // Normalize hostnames to canonical project key.
     // 1) psyverse.fun subdomains → canonical key from PSYVERSE_MAP
@@ -715,65 +724,37 @@ export default async function handler(req) {
       project = project.replace(/[^a-zA-Z0-9-]/g, '_');
     }
 
-    // Use pipeline for atomic multi-command
-    const pipe = kv.pipeline();
-
-    // Track this project in the global set
-    pipe.sadd('projects', project);
-
-    // Increment total pageviews
-    pipe.hincrby(`pv:${project}`, 'total', 1);
-
-    // Daily pageviews
-    pipe.hincrby(`pv:${project}:daily`, dateKey, 1);
-
-    // Hourly (for last 48h sparkline)
-    pipe.hincrby(`pv:${project}:hourly`, hourKey, 1);
-
-    // Page path counts
-    if (path) {
-      pipe.hincrby(`pages:${project}`, path, 1);
+    if (Date.now() < quotaRetryAt) {
+      return new Response(null, { status: 503, headers: { 'Retry-After': '300' } });
     }
-
-    // Referrer tracking
-    if (referrer) {
-      try {
-        const refHost = new URL(referrer).hostname || 'direct';
-        pipe.hincrby(`ref:${project}`, refHost, 1);
-      } catch {
-        pipe.hincrby(`ref:${project}`, 'direct', 1);
-      }
-    } else {
-      pipe.hincrby(`ref:${project}`, 'direct', 1);
+    let source = 'direct';
+    try {
+      if (referrer) source = new URL(referrer).hostname || source;
+    } catch {
+      // Malformed referrers count as direct traffic.
     }
-
-    // Country from Vercel edge header
-    const country = req.headers.get('x-vercel-ip-country') || 'unknown';
-    pipe.hincrby(`geo:${project}`, country, 1);
-
-    // Device (simple screen-width heuristic)
-    if (screen) {
-      const w = parseInt(screen);
-      const device = w <= 480 ? 'mobile' : w <= 1024 ? 'tablet' : 'desktop';
-      pipe.hincrby(`device:${project}`, device, 1);
-    }
-
-    // Browser language
-    if (language) {
-      const lang = language.slice(0, 2);
-      pipe.hincrby(`lang:${project}`, lang, 1);
-    }
-
-    // Global daily total (across all projects)
-    pipe.hincrby('pv:global:daily', dateKey, 1);
-
-    await pipe.exec();
+    const width = parseInt(screen, 10);
+    const device = width <= 480 ? 'mobile' : width <= 1024 ? 'tablet' : 'desktop';
+    const keys = [
+      summaryKey, 'projects', `pv:${project}`, `pv:${project}:daily`, 'pv:global:daily',
+      `pv:${project}:hourly`, `pages:${project}`, `ref:${project}`,
+      `geo:${project}`, `device:${project}`, `lang:${project}`,
+    ];
+    await writer.eval(recordView, keys, [
+      project, ...weekEnding(now), hourKey, path || '', source,
+      req.headers.get('x-vercel-ip-country') || 'unknown',
+      screen ? device : '', language ? language.slice(0, 2) : '',
+    ]);
 
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
+    if (/max requests limit exceeded/i.test(err.message)) {
+      quotaRetryAt = Date.now() + 300000;
+      return new Response(null, { status: 503, headers: { 'Retry-After': '300' } });
+    }
     console.error('Collect error:', err);
     return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });
   }

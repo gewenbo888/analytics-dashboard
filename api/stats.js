@@ -1,3 +1,4 @@
+import { overview } from '../lib/overview.js';
 import { kv } from '@vercel/kv';
 
 export const config = { runtime: 'edge' };
@@ -7,6 +8,22 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
+
+function recentKeys(now, count, interval, length) {
+  return Array.from({ length: count }, (_, i) =>
+    new Date(now - (count - 1 - i) * interval).toISOString().slice(0, length)
+  );
+}
+
+let snapshot;
+let quotaRetryAt = 0;
+
+function unavailable() {
+  return Response.json({ error: 'Statistics temporarily unavailable' }, {
+    status: 503,
+    headers: { ...CORS, 'Cache-Control': 'no-store', 'Retry-After': '300' },
+  });
+}
 
 export default async function handler(req) {
   if (req.method === 'OPTIONS') {
@@ -24,64 +41,37 @@ export default async function handler(req) {
   }
 
   try {
-    // If no project specified, return overview of all projects
+    if (Date.now() < quotaRetryAt) return unavailable();
+    const now = new Date();
+    const publicRequest = !expectedKey && !url.searchParams.has('key');
+    const headers = {
+      ...CORS,
+      'Content-Type': 'application/json',
+      'Cache-Control': publicRequest ? 'public, max-age=30' : 'private, no-store',
+    };
+    if (publicRequest) {
+      const seconds = Math.max(1, Math.min(project ? 300 : 900, 86400 - Math.floor(now.getTime() / 1000) % 86400));
+      headers['Vercel-CDN-Cache-Control'] = 'public, s-maxage=' + seconds;
+    }
     if (!project) {
-      const projects = await kv.smembers('projects');
-
-      // Batch all reads into one pipeline — N projects used to do 2N
-      // sequential round-trips, which timed out the Edge function once
-      // we tracked ~200+ sites.
-      const pipe = kv.pipeline();
-      for (const p of projects) {
-        pipe.hgetall(`pv:${p}`);
-        pipe.hgetall(`pv:${p}:daily`);
+      const day = now.toISOString().slice(0, 10);
+      if (!snapshot || snapshot.day !== day || snapshot.expires <= Date.now()) {
+        const pending = overview(now).then(data => JSON.stringify(data));
+        snapshot = { day, expires: Date.now() + 300000, pending };
+        pending.catch(() => {
+          if (snapshot?.pending === pending) snapshot = null;
+        });
       }
-      pipe.hgetall('pv:global:daily');
-      const results = await pipe.exec();
-
-      const today = new Date().toISOString().slice(0, 10);
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      const last7Keys = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        last7Keys.push(d.toISOString().slice(0, 10));
-      }
-
-      const overview = projects.map((p, i) => {
-        const pvData = results[i * 2] || {};
-        const dailyData = results[i * 2 + 1] || {};
-        return {
-          project: p,
-          total: Number(pvData.total || 0),
-          today: Number(dailyData[today] || 0),
-          yesterday: Number(dailyData[yesterday] || 0),
-          last7: last7Keys.map((key) => ({ date: key, views: Number(dailyData[key] || 0) })),
-        };
-      });
-
-      overview.sort((a, b) => b.total - a.total);
-
-      const globalDaily = results[projects.length * 2] || {};
-      const globalLast7 = last7Keys.map((key) => ({
-        date: key,
-        views: Number(globalDaily[key] || 0),
-      }));
-
-      return new Response(JSON.stringify({
-        projects: overview,
-        globalDaily: globalLast7,
-        totalProjects: projects.length,
-      }), {
-        headers: { 'Content-Type': 'application/json', ...CORS },
-      });
+      return new Response(await snapshot.pending, { headers });
     }
 
     // Detailed stats for a single project
+    const days = recentKeys(now, 30, 86400000, 10);
+    const hours = recentKeys(now, 48, 3600000, 13);
     const [pvData, dailyData, hourlyData, pages, refs, geo, device, lang] = await Promise.all([
       kv.hgetall(`pv:${project}`) || {},
-      kv.hgetall(`pv:${project}:daily`) || {},
-      kv.hgetall(`pv:${project}:hourly`) || {},
+      kv.hmget(`pv:${project}:daily`, ...days),
+      kv.hmget(`pv:${project}:hourly`, ...hours),
       kv.hgetall(`pages:${project}`) || {},
       kv.hgetall(`ref:${project}`) || {},
       kv.hgetall(`geo:${project}`) || {},
@@ -89,23 +79,8 @@ export default async function handler(req) {
       kv.hgetall(`lang:${project}`) || {},
     ]);
 
-    // Format daily (last 30 days)
-    const daily = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      daily.push({ date: key, views: Number((dailyData || {})[key] || 0) });
-    }
-
-    // Format hourly (last 48 hours)
-    const hourly = [];
-    for (let i = 47; i >= 0; i--) {
-      const d = new Date();
-      d.setHours(d.getHours() - i);
-      const key = d.toISOString().slice(0, 13);
-      hourly.push({ hour: key, views: Number((hourlyData || {})[key] || 0) });
-    }
+    const daily = days.map(date => ({ date, views: Number(dailyData?.[date] || 0) }));
+    const hourly = hours.map(hour => ({ hour, views: Number(hourlyData?.[hour] || 0) }));
 
     // Sort pages/refs/geo by count descending
     const sortObj = (obj) => Object.entries(obj || {})
@@ -113,7 +88,7 @@ export default async function handler(req) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 20);
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = days[days.length - 1];
 
     return new Response(JSON.stringify({
       project,
@@ -127,10 +102,11 @@ export default async function handler(req) {
       devices: sortObj(device),
       languages: sortObj(lang),
     }), {
-      headers: { 'Content-Type': 'application/json', ...CORS },
+      headers,
     });
   } catch (err) {
-    console.error('Stats error:', err);
-    return new Response(JSON.stringify({ error: 'Internal error', details: err.message }), { status: 500, headers: CORS });
+    if (/max requests limit exceeded/i.test(err.message)) quotaRetryAt = Date.now() + 300000;
+    else console.error('Stats error:', err);
+    return unavailable();
   }
 }

@@ -1,3 +1,4 @@
+import { summaryKey } from '../lib/overview.js';
 import { kv } from '@vercel/kv';
 
 export const config = { runtime: 'edge' };
@@ -42,6 +43,7 @@ export default async function handler(req) {
         }
         await kv.srem('projects', p);
         await kv.sadd('projects', canon);
+        await kv.hdel(summaryKey, p, canon);
         merged.push({ orphan: p, into: canon });
       }
 
@@ -79,6 +81,7 @@ export default async function handler(req) {
         }
         await kv.srem('projects', from);
         await kv.sadd('projects', to);
+        await kv.hdel(summaryKey, from, to);
         merged.push({ orphan: from, into: to });
       }
 
@@ -103,6 +106,7 @@ export default async function handler(req) {
         await kv.srem('projects', p);
         for (const key of dataKeys(p)) await kv.del(key);
         removed.push(p);
+        await kv.hdel(summaryKey, p);
       }
     }
 
