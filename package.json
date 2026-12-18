@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "@vercel/functions": "^4.0.4",
     "@vercel/kv": "^2.0.0"
   }
 }

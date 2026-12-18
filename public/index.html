@@ -880,7 +880,7 @@ function renderOverview(data) {
 
   let html = `
     <div class="dash-header">
-      <div><h1>All Projects 所有项目</h1><div class="sub">${data.totalProjects} projects tracked</div></div>
+      <div><h1>All Projects 所有项目</h1><div class="sub">${data.totalProjects} projects tracked${data.stale ? ' · 缓存快照 / Snapshot ' + new Date(data.asOf).toLocaleString() : ''}</div></div>
     </div>
     <div class="stats-row">
       <div class="stat-card">

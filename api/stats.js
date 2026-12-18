@@ -1,5 +1,5 @@
-import { overview } from '../lib/overview.js';
-import { kv } from '@vercel/kv';
+import { overview, reader } from '../lib/overview.js';
+import { getCache } from '@vercel/functions';
 
 export const config = { runtime: 'edge' };
 
@@ -17,6 +17,37 @@ function recentKeys(now, count, interval, length) {
 
 let snapshot;
 let quotaRetryAt = 0;
+let lastGood;
+const cache = getCache();
+const cacheKey = 'atlas-overview-v2';
+
+async function refresh(now, day) {
+  // Runtime Cache is optional. A cold instance can reuse a regional snapshot.
+  const saved = await cache.get(cacheKey).catch(() => null);
+  if (saved?.projects?.length && saved.asOf?.startsWith(day)) {
+    if (!lastGood || saved.asOf > lastGood.asOf) lastGood = saved;
+    if (now - Date.parse(saved.asOf) < 300000) return saved;
+  }
+  try {
+    const data = await overview(now);
+    if (!data.projects.length) throw new Error('Empty overview');
+    lastGood = data;
+    await cache.set(cacheKey, data, { ttl: 86400 }).catch(() => {});
+    return data;
+  } catch (error) {
+    if (/max requests limit exceeded/i.test(error.message)) quotaRetryAt = Date.now() + 300000;
+    if (!lastGood?.asOf.startsWith(day)) throw error;
+    return { ...lastGood, stale: true };
+  }
+}
+
+function cachedOverview(data, headers) {
+  if (data.stale) {
+    headers['Cache-Control'] = 'no-store';
+    delete headers['Vercel-CDN-Cache-Control'];
+  }
+  return Response.json(data, { headers });
+}
 
 function unavailable() {
   return Response.json({ error: 'Statistics temporarily unavailable' }, {
@@ -41,7 +72,7 @@ export default async function handler(req) {
   }
 
   try {
-    if (Date.now() < quotaRetryAt) return unavailable();
+
     const now = new Date();
     const publicRequest = !expectedKey && !url.searchParams.has('key');
     const headers = {
@@ -53,47 +84,55 @@ export default async function handler(req) {
       const seconds = Math.max(1, Math.min(project ? 300 : 900, 86400 - Math.floor(now.getTime() / 1000) % 86400));
       headers['Vercel-CDN-Cache-Control'] = 'public, s-maxage=' + seconds;
     }
+    if (Date.now() < quotaRetryAt) {
+      if (!project && lastGood?.asOf.startsWith(now.toISOString().slice(0, 10))) {
+        return cachedOverview({ ...lastGood, stale: true }, headers);
+      }
+      return unavailable();
+    }
     if (!project) {
       const day = now.toISOString().slice(0, 10);
       if (!snapshot || snapshot.day !== day || snapshot.expires <= Date.now()) {
-        const pending = overview(now).then(data => JSON.stringify(data));
+        const pending = refresh(now, day);
         snapshot = { day, expires: Date.now() + 300000, pending };
         pending.catch(() => {
           if (snapshot?.pending === pending) snapshot = null;
         });
       }
-      return new Response(await snapshot.pending, { headers });
+      return cachedOverview(await snapshot.pending, headers);
     }
 
     // Detailed stats for a single project
     const days = recentKeys(now, 30, 86400000, 10);
     const hours = recentKeys(now, 48, 3600000, 13);
-    const [pvData, dailyData, hourlyData, pages, refs, geo, device, lang] = await Promise.all([
-      kv.hgetall(`pv:${project}`) || {},
-      kv.hmget(`pv:${project}:daily`, ...days),
-      kv.hmget(`pv:${project}:hourly`, ...hours),
-      kv.hgetall(`pages:${project}`) || {},
-      kv.hgetall(`ref:${project}`) || {},
-      kv.hgetall(`geo:${project}`) || {},
-      kv.hgetall(`device:${project}`) || {},
-      kv.hgetall(`lang:${project}`) || {},
-    ]);
+    // Read all dimensions in one round trip, with keys passed separately.
+    const [total, dailyData, hourlyData, pages, refs, geo, device, lang] = await reader.eval(`
+      local result = {
+        redis.call('HGET', KEYS[1], 'total') or '0',
+        redis.call('HMGET', KEYS[2], unpack(ARGV, 1, 30)),
+        redis.call('HMGET', KEYS[3], unpack(ARGV, 31))
+      }
+      for i = 4, #KEYS do result[i] = redis.call('HGETALL', KEYS[i]) end
+      return result
+    `, [
+      `pv:${project}`, `pv:${project}:daily`, `pv:${project}:hourly`,
+      `pages:${project}`, `ref:${project}`, `geo:${project}`, `device:${project}`, `lang:${project}`,
+    ], [...days, ...hours]);
 
-    const daily = days.map(date => ({ date, views: Number(dailyData?.[date] || 0) }));
-    const hourly = hours.map(hour => ({ hour, views: Number(hourlyData?.[hour] || 0) }));
-
-    // Sort pages/refs/geo by count descending
-    const sortObj = (obj) => Object.entries(obj || {})
-      .map(([k, v]) => ({ name: k, count: Number(v) }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 20);
-
-    const today = days[days.length - 1];
+    const daily = days.map((date, i) => ({ date, views: Number(dailyData[i] || 0) }));
+    const hourly = hours.map((hour, i) => ({ hour, views: Number(hourlyData[i] || 0) }));
+    function sortObj(fields) {
+      const entries = [];
+      for (let i = 0; i < fields.length; i += 2) {
+        entries.push({ name: fields[i], count: Number(fields[i + 1]) });
+      }
+      return entries.sort((a, b) => b.count - a.count).slice(0, 20);
+    }
 
     return new Response(JSON.stringify({
       project,
-      total: Number((pvData || {}).total || 0),
-      today: Number((dailyData || {})[today] || 0),
+      total: Number(total),
+      today: daily[daily.length - 1].views,
       daily,
       hourly,
       pages: sortObj(pages),
