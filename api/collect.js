@@ -653,6 +653,7 @@ const PSYVERSE_MAP = {
   'sprint.psyverse.fun':                           'sprintpulse-x402',
   'statement.psyverse.fun':                        'statementpulse-x402',
   'basesignal.psyverse.fun':                       'basesignal-x402',
+  'replay.psyverse.fun':                           'replaypulse-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
