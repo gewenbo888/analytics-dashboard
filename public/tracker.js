@@ -139,7 +139,7 @@
       + '<div class="\u03c8-nav" role="navigation">'
         + '<button id="\u03c8-rand" title="Random sibling site">\u21bb <span class="\u03c8-lbl">Random</span></button>'
         + '<button id="\u03c8-next" title="Next sibling site">\u2192 <span class="\u03c8-lbl">Next</span></button>'
-        + '<a class="\u03c8-atlas \u03c8-cta" href="https://sovereign-ai.psyverse.fun/sample" title="Free 6-File AI/x402 Starter Kit & 30 MCP Tools">\u26a1 <span class="\u03c8-lbl">Free AI Kit</span></a>'
+        + '<a class="\u03c8-atlas \u03c8-cta" href="https://sovereign-ai.psyverse.fun/?src=psyverse-bar#bundle-checkout" title="79 MCP Tools &amp; 77 Self-Hosted AI Kits ($59 Bundle + Free Sample ZIP)">\u26a1 <span class="\u03c8-lbl">AI Kits &amp; Tools</span></a>'
         + '<a class="\u03c8-atlas" href="https://psyverse.fun/pay" title="Book, Pro Kits & Digital Vending">\u25c8 <span class="\u03c8-lbl">Pro &amp; Book</span></a>'
         + '<a class="\u03c8-atlas" href="https://psyverse.fun/atlas" title="Browse all Psyverse sites">\u2234 <span class="\u03c8-lbl">Atlas</span></a>'
         + '<button class="\u03c8-close" id="\u03c8-close" title="Hide on this site" aria-label="Hide">\u00d7</button>'
