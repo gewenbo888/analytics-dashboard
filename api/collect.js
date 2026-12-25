@@ -655,6 +655,7 @@ const PSYVERSE_MAP = {
   'basesignal.psyverse.fun':                       'basesignal-x402',
   'replay.psyverse.fun':                           'replaypulse-x402',
   'truncguard.psyverse.fun':                       'truncguard-x402',
+  'cronguard.psyverse.fun':                        'cronguard-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
