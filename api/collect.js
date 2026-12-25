@@ -729,6 +729,8 @@ export default async function handler(req) {
       project = hostname.replace(/\.vercel\.app$/, '');
       project = project.replace(/-[a-z0-9]+-gewenbo888s-projects$/, '');
       project = project.replace(/-gewenbo888s-projects$/, '');
+      project = project.replace(/-[a-z0-9]+-gewenbo84-3457s-projects$/, '');
+      project = project.replace(/-gewenbo84-3457s-projects$/, '');
       project = project.replace(/-deploy-.*$/, '');
       // Unmapped *.psyverse.fun subdomains → use the bare subdomain as the key,
       // so a pageview arriving before the PSYVERSE_MAP entry is deployed no longer

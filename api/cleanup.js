@@ -118,6 +118,12 @@ export default async function handler(req) {
       remainingCount: remaining.length,
     }), { headers: { 'Content-Type': 'application/json' } });
   } catch (err) {
+    if (/max requests limit exceeded/i.test(err.message)) {
+      return new Response(JSON.stringify({ error: 'KV quota exceeded; retry after monthly reset', detail: err.message }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json', 'Retry-After': '3600' },
+      });
+    }
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
 }
