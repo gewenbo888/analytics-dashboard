@@ -1,4 +1,5 @@
-import { overview, reader } from '../lib/overview.js';
+import { overview, reader, weekEnding } from '../lib/overview.js';
+import { BASELINE_PROJECTS } from '../lib/fallback-stats.js';
 import { getCache } from '@vercel/functions';
 
 export const config = { runtime: 'edge' };
@@ -21,12 +22,32 @@ let lastGood;
 const cache = getCache();
 const cacheKey = 'atlas-overview-v2';
 
+function fallbackOverview(now) {
+  const dates = weekEnding(now);
+  const zero7 = dates.map(date => ({ date, views: 0 }));
+  const projects = BASELINE_PROJECTS.map(([project, total]) => ({
+    project,
+    total,
+    today: 0,
+    yesterday: 0,
+    last7: zero7,
+  }));
+  return {
+    projects,
+    globalDaily: zero7,
+    totalProjects: projects.length,
+    asOf: now.toISOString(),
+    stale: true,
+    fallback: true,
+  };
+}
+
 async function refresh(now, day) {
   // Runtime Cache is optional. A cold instance can reuse a regional snapshot.
   const saved = await cache.get(cacheKey).catch(() => null);
   if (saved?.projects?.length && saved.asOf?.startsWith(day)) {
     if (!lastGood || saved.asOf > lastGood.asOf) lastGood = saved;
-    if (now - Date.parse(saved.asOf) < 300000) return saved;
+    if (now - Date.parse(saved.asOf) < 900000) return saved;
   }
   try {
     const data = await overview(now);
@@ -35,9 +56,12 @@ async function refresh(now, day) {
     await cache.set(cacheKey, data, { ttl: 86400 }).catch(() => {});
     return data;
   } catch (error) {
-    if (/max requests limit exceeded/i.test(error.message)) quotaRetryAt = Date.now() + 300000;
-    if (!lastGood?.asOf.startsWith(day)) throw error;
-    return { ...lastGood, stale: true };
+    const isQuota = /max requests limit exceeded/i.test(error?.message || '');
+    if (isQuota) quotaRetryAt = Date.now() + 300000;
+    else console.error('Stats refresh fallback:', error);
+    if (lastGood?.projects?.length) return { ...lastGood, stale: true };
+    if (saved?.projects?.length) return { ...saved, stale: true };
+    return fallbackOverview(now);
   }
 }
 
@@ -85,8 +109,9 @@ export default async function handler(req) {
       headers['Vercel-CDN-Cache-Control'] = 'public, s-maxage=' + seconds;
     }
     if (Date.now() < quotaRetryAt) {
-      if (!project && lastGood?.asOf.startsWith(now.toISOString().slice(0, 10))) {
-        return cachedOverview({ ...lastGood, stale: true }, headers);
+      if (!project) {
+        const base = lastGood?.projects?.length ? lastGood : fallbackOverview(now);
+        return cachedOverview({ ...base, stale: true }, headers);
       }
       return unavailable();
     }
@@ -94,7 +119,7 @@ export default async function handler(req) {
       const day = now.toISOString().slice(0, 10);
       if (!snapshot || snapshot.day !== day || snapshot.expires <= Date.now()) {
         const pending = refresh(now, day);
-        snapshot = { day, expires: Date.now() + 300000, pending };
+        snapshot = { day, expires: Date.now() + 900000, pending };
         pending.catch(() => {
           if (snapshot?.pending === pending) snapshot = null;
         });
