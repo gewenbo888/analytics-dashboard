@@ -675,6 +675,7 @@ const PSYVERSE_MAP = {
   'sandboxguard.psyverse.fun':                   'sandboxguard-x402',
   'logguard.psyverse.fun':                       'logguard-x402',
   'uploadguard.psyverse.fun':                    'uploadguard-x402',
+  'diffguard.psyverse.fun':                      'diffguard-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
