@@ -683,6 +683,7 @@ const PSYVERSE_MAP = {
   'auditmint.psyverse.fun':                      'auditmint-x402',
   'quotamint.psyverse.fun':                      'quotamint-x402',
   'cachemint.psyverse.fun':                      'cachemint-x402',
+  'stageguard.psyverse.fun':                     'stageguard-x402',
 };
 
 // vercel.app aliases that Vercel auto-suffixes (-jade, -mu, etc.) → canonical key.
