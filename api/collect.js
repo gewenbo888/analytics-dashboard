@@ -694,6 +694,7 @@ const PSYVERSE_MAP = {
   'streamguard.psyverse.fun':                    'streamguard-x402',
   'zoneguard.psyverse.fun':                      'zoneguard-x402',
   'linkguard.psyverse.fun':                      'linkguard-x402',
+  'pqcguard.psyverse.fun':                       'pqcguard-x402',
   'termguard.psyverse.fun':                      'termguard-x402',
 };
 
