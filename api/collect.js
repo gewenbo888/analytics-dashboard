@@ -697,6 +697,7 @@ const PSYVERSE_MAP = {
   'pqcguard.psyverse.fun':                       'pqcguard-x402',
   'tagguard.psyverse.fun':                       'tagguard-x402',
   'beaconguard.psyverse.fun':                    'beaconguard-x402',
+  'turnguard.psyverse.fun':                      'turnguard-x402',
   'deskmint.psyverse.fun':                       'deskmint-x402',
   'termguard.psyverse.fun':                      'termguard-x402',
 };
