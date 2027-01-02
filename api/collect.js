@@ -702,6 +702,7 @@ const PSYVERSE_MAP = {
   'perfguard.psyverse.fun':                      'perfguard-x402',
   'travismint.psyverse.fun':                     'travismint-x402',
   'modeguard.psyverse.fun':                      'modeguard-x402',
+  'meshguard.psyverse.fun':                      'meshguard-x402',
   'polycluster.psyverse.fun':                    'polycluster-x402',
   'grantguard.psyverse.fun':                     'grantguard-x402',
   'lockguard.psyverse.fun':                      'lockguard-x402',
